@@ -2,12 +2,16 @@
 
 jszx 内网两类任务：A=新开会用工作区容器（10-20 固化），B=已有服务开公网端口（10-21 固化，分钟级）。
 
-前置：SSL VPN 已拨通（10.10.127.x 可达）；服务器/防火墙凭据查
+前置：SSL VPN 已拨通（`<JSZX_VPN_SUBNET>` 可达）；服务器/防火墙凭据查
 `DeskBox\文档\服务器与运维\服务器信息整理<最新日期>.md`（规则 `reference_jszx_server_inventory`）。
 
 **凭据解析约定（2026-10-21 起，jszx 系脚本统一）**：按序取 `环境变量 → ~/.config/jszx/creds.env(600) → DeskBox 权威文档 grep`。高频凭据（防火墙 admin、15 root SSH）集中在 creds.env，轮换后 DeskBox 文档仍是权威源、本文件需同步；**禁止**把凭据塞进 ~/.bashrc 全局（子进程继承会泄漏）或写进 skill/记忆/报告。creds.env 变量命名：`FW_*`（防火墙）、`JSZX<N>_ROOT_PASS`（N 号机 root SSH）。
 
 依赖（本机 WSL）：`pip install requests pycryptodome pillow` + 系统 `tesseract`。
+
+## 配置（.env）
+
+内网地址不入库：复制 `jszx-workspace/.env.example` 为 `.env`（同目录，gitignore 忽略）并填写 `FW_HOST`（防火墙 webui 基址，含 `https://`）、`JSZX_TL_HOST`（15 号机内网 IP，DNAT 默认目标）、`JSZX_VPN_SUBNET`（VPN 可达网段）。`scripts/fw_dnat.py` 自动读取脚本同目录或 skill 根的 `.env`；环境变量优先于 `.env`，二者都缺时脚本以清晰错误退出。本文中的 `<...>` 占位符按 `.env` 值替换。
 
 ## 选址决策（先想清楚再动手）
 
@@ -44,8 +48,9 @@ jszx 内网两类任务：A=新开会用工作区容器（10-20 固化），B=�
 ### 3. 防火墙（一条命令）
 
 ```bash
-export FW_HOST=https://10.10.127.254 FW_USER=admin FW_PASS='<凭据文档里的密码>'
-scripts/fw_dnat.py open-port <公网端口> --to <宿主内网IP> --desc '<描述>'
+# FW_HOST 由 .env 提供；FW_USER/FW_PASS 按上面的凭据约定
+export FW_USER=admin FW_PASS='<凭据文档里的密码>'
+scripts/fw_dnat.py open-port <公网端口> --to <JSZX_TL_HOST> --desc '<描述>'
 # = 冲突检查 → 建服务对象 TCP<PORT> → 建 DNAT → 移到"API域名"兜底规则前 → 报规则ID
 ```
 
@@ -53,7 +58,7 @@ scripts/fw_dnat.py open-port <公网端口> --to <宿主内网IP> --desc '<描�
 
 ### 4. 验证（必须 VPN 外发起）
 
-本机 curl 公网地址（VPN 只推 10.10.127.0/24 路由，公网 IP 走本地宽带=真实外网）：
+本机 curl 公网地址（VPN 只推 `<JSZX_VPN_SUBNET>` 路由，公网 IP 走本地宽带=真实外网）：
 `curl -s --noproxy '*' -m 10 http://58.22.5.109:<PORT>/` 看 HTTP 码 + 响应头归属（如 X-Molispark-Version 分辨后端）；再 `fw_dnat.py watch <规则ID>` 看匹配计数涨。
 
 ### 5. 记录
@@ -66,20 +71,20 @@ scripts/fw_dnat.py open-port <公网端口> --to <宿主内网IP> --desc '<描�
 
 用 `scripts/provision.sh`（推送执行或先 put 再 bash），参数：`NAME PORT CPUS MEM SHM`。
 
-- **镜像源必须显式 daocloud**：`FROM docker.m.daocloud.io/library/ubuntu:22.04`。15 主 docker 的 registry-mirror 指向死地址 `192.168.10.201:8083`，裸 `ubuntu:22.04` 拉取 i/o timeout。
+- **镜像源必须显式 daocloud**：`FROM docker.m.daocloud.io/library/ubuntu:22.04`。15 主 docker 的 registry-mirror 指向死地址（`<已失效的内网 registry-mirror>`），裸 `ubuntu:22.04` 拉取 i/o timeout。
 - 基础镜像 = ubuntu:22.04 + systemd + openssh + docker.io；`PermitRootLogin yes` + `PasswordAuthentication yes`，`systemctl enable ssh docker`，`STOPSIGNAL SIGRTMIN+3`。
 - 运行参数：`--privileged --cgroupns=private --cpus=N --memory=M --shm-size=S --restart unless-stopped -p <PORT>:22 -v /opt/data/<NAME>:/data -v /opt/data/<NAME>/docker:/var/lib/docker`。**内层 dockerd 数据必须显式挂到 /opt/data**，否则演示方拉镜像吃宿主根盘。
 - 端口：先宿主 `ss -tln | grep <PORT>` 再 `fw_dnat.py list` 对照，51741-51745 已占用；同端口公网映射（非 52740 式偏移）。
 - 密码：随机 20 位，`chpasswd` 设置，存服务器 `/root/.<NAME>-cred`(600)；回显密码仅进当次对话与凭据文档，禁入记忆/报告正文以外的存储。
 - 验证：`docker exec <NAME> systemctl is-active ssh docker`；`cat /sys/fs/cgroup/cpu.max memory.max`；宿主 `head -c 40 < /dev/tcp/127.0.0.1/<PORT>` 见 `SSH-2.0` banner。
-- 公网：`scripts/fw_dnat.py open-port <PORT> --to 10.10.127.15 --desc '<NAME>-ssh'`。
+- 公网：`scripts/fw_dnat.py open-port <PORT> --to <JSZX_TL_HOST> --desc '<NAME>-ssh'`。
 - 公网验证必须 VPN 外：paramiko `connect('58.22.5.109', <PORT>, 'root', <PW>)` + exec `hostname; cat /sys/fs/cgroup/cpu.max memory.max`。
 
 ---
 
 ## 防火墙 API 速查（脚本已封装，手工排障时才需要）
 
-设备：安恒明御 DAS-Gateway-A1，webui `https://10.10.127.254`。控制策略复用 `dnat-to-15`/`dnat-to-16`（any→宿主全服务），**无需新建**。
+设备：安恒明御 DAS-Gateway-A1，webui `<FW_HOST>`（.env 中的防火墙基址）。控制策略复用 `dnat-to-15`/`dnat-to-16`（any→宿主全服务），**无需新建**。
 
 1. **登录**：POST `login_auth.php`，字段 `user`/`pwd`/`vldcode`/`encrypt=1`；`pwd=stringtoaescovert(密码)` = RSA PKCS1v15（公钥在 `/webui/js/rsajs/rsa-security.js`，页面公开内容）。须带 Referer + `X-Requested-With: XMLHttpRequest`，否则报"请求refer来自非法地址"。验证码 `/php/common/checknum_creat.php?module=config_authnum`：tesseract + PIL 灰度/LANCZOS 4x 放大/阈值 140/psm 7-8-6 管线可靠（10-21 一次过；此前裸读图 8 连败）。浏览器路线降级为兜底（请用户手动登录后接管）。
 2. **服务对象**：POST `?g=obj_service_custom_add`（**form 无 action、target=iframe，不是 addsave URL**）；`service_items` = JSON 数组字符串 `[{"type":"tcp","source":"0-65535","destination":"<P>-<P>"}]`；提交成功特征 = 下一次 `?g=net_dnat_add` 下拉里出现对象名。**⚠️ 头号坑：表单字段 ID 与显示标签错位**——`tcp_src_port_*` 输入框显示为"目的端口"（其值最终进 destination）、`tcp_dst_port_*` 显示为"源端口"。判据：对象内容必须是 `TCP目的端口:<P>-<P> 源端口:0-65535`。填反零报错零命中。另坑：tcp 源端口 end 框的 name 是 `src_port_end`（不是 tcp_src_port_end）。

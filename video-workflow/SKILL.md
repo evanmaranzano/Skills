@@ -9,7 +9,7 @@ description: >
   当用户要"做一条讲解视频/科普视频/复盘片"，或已有调研素材要转成视频时使用。
   也支持「产品宣传片模式」：真实 UI 证据链 + 实景黑屏设备合成真实界面 + 三级镜头接力，
   产出商用级产品首发/功能介绍片（详见 references/product-promo-playbook.md）。
-  依赖：15 服务器 jszx-tl（10.10.127.15）SSH 与工作台 admin 通道（脚本 om_ssh.py、
+  依赖：15 服务器 jszx-tl（`<JSZX_TL_HOST>`）SSH 与工作台 admin 通道（脚本 om_ssh.py、
   h3_batch.py 均 skill 自带；凭据运行时读桌面「服务器信息整理」最新日期版）、
   本地 python3 + edge-tts + ffmpeg + scrapling（选 BGM 用），渲染在 15 上完成
   （Remotion 4.x + Playwright chromium-1234）。
@@ -31,9 +31,13 @@ edge-tts 出旁白（单人或双人），15 服务器远程渲染。QA 用「�
 > `references/creator-methodology.md`——② 稿按 §1 写，③ 钩子与分镜按 §2§3 设计，
 > ⑥ 可选 Graphite 视觉主题按 §4 启用。
 
+## 配置（.env）
+
+内网地址不入库：复制 `video-workflow/.env.example` 为 `.env`（skill 根，gitignore 忽略）并填写 `JSZX_TL_HOST`（15 号机）、`JSZX_GPU_HOST`（16 号机）、`JSZX_GLM_HOST`（17 号机）。`scripts/om_ssh.py` 自动读取同目录或 skill 根的 `.env`，环境变量优先；缺少 `JSZX_TL_HOST` 时直接报错，不回退硬编码地址。本文中的 `<...>` 占位符按 `.env` 值替换。
+
 ## 0. 前置与红线（先读）
 
-- **SSH/凭据**：用 skill 自带 `scripts/om_ssh.py`，密码运行时从桌面「服务器信息整理」最新日期版读入内存，**不回显、不落盘、不进日志**。`~/.ssh/known_hosts` 须已有 10.10.127.15 的人工核验指纹。
+- **SSH/凭据**：用 skill 自带 `scripts/om_ssh.py`，密码运行时从桌面「服务器信息整理」最新日期版读入内存，**不回显、不落盘、不进日志**。`~/.ssh/known_hosts` 须已有 `<JSZX_TL_HOST>` 的人工核验指纹。
 - **H3 红线**：**禁止直连 16:18081**。H3 素材一律经 15 上 Molispark 工作台（127.0.0.1:18090）admin 批量通道，脚本 `scripts/h3_batch.py`（15 上 `/opt/data/om-deploy/h3_batch.py` 缺失时用 om_ssh.put 部署）。
 - **H3 质量档位红线**：**禁用速度档 `vsa`（文字渲染几乎完全不可用）**；默认只用原生 `native`；太慢或排队过多时才允许回退均衡 `turbo_lora`，**回退后必须检查文字渲染**（qa_check 抽帧 + 底缘条带）。注意 `turbo` 别名已被工作台路由到 vsa 速度引擎，同样禁用（详见 §2④）。
 - **渲染必带** `--browser-executable=/root/.cache/ms-playwright/chromium-1234/chrome-linux/chrome --gl=angle --concurrency=6 --public-dir=<项目public绝对路径>`（render_remote.py 已内置；缺 public-dir 会 404）。

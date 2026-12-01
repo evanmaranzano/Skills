@@ -1,6 +1,6 @@
 # local-memory 快照同步规程（本地 → ai-memory 单向）
 
-协议出处：`~/.agents/AGENTS.md`「长期记忆与知识分层」——文件记忆（`~/.agents/memory/` + `MEMORY.md` 索引）是唯一权威源；ai-memory（服务器 10.10.127.15:49374）里的 `local-memory/*` 页只是导入快照。**方向永远是 本地 → ai-memory，禁止以快照反向更新本地文件。**
+协议出处：`~/.agents/AGENTS.md`「长期记忆与知识分层」——文件记忆（`~/.agents/memory/` + `MEMORY.md` 索引）是唯一权威源；ai-memory（服务器 `<AI_MEMORY_HOST>:49374`，变量见 `neat-freak/.env`）里的 `local-memory/*` 页只是导入快照。**方向永远是 本地 → ai-memory，禁止以快照反向更新本地文件。**
 
 ## 何时刷
 

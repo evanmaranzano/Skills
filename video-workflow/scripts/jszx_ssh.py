@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """jszx 服务器 SSH 助手（任意 11-17），凭据从权威文档运行时读入，不回显不落盘。
-用法: from jszx_ssh import run;  run('10.10.127.17', 'docker ps')"""
+用法: from jszx_ssh import run;  run('<JSZX_GLM_HOST>', 'docker ps')"""
 import sys
 from pathlib import Path
 import paramiko

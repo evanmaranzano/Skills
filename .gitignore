@@ -85,6 +85,9 @@ ai-memory-routing-install/
 # 凭据与社区安装 skill
 .env*
 **/.env*
+# 真实 .env 始终忽略；仓库只提交占位模板
+!.env.example
+!**/.env.example
 *.bak
 *.bak-*
 .skills_store_lock.json

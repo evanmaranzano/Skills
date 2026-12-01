@@ -7,14 +7,42 @@
   code, out, err = run("node --version")
   put("C:/local/file", "/remote/file")
 """
+import os
 import sys
 from pathlib import Path
 
 import paramiko
 
-HOST = "10.10.127.15"
+
+def _load_env_file():
+    """读取脚本同目录或 skill 根的 .env；不覆盖已存在的环境变量（环境变量优先）。"""
+    here = Path(__file__).resolve().parent
+    for p in (here / ".env", here.parent / ".env"):
+        if not p.is_file():
+            continue
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            if key.startswith("export "):
+                key = key[len("export "):].strip()
+            os.environ.setdefault(key, val.strip().strip('"').strip("'"))
+
+
+_load_env_file()
+
 PORT = 22
 USER = "root"
+
+
+def _host() -> str:
+    """15 号机地址（.env / 环境变量 JSZX_TL_HOST）；缺失即报错，不回退硬编码。"""
+    h = os.environ.get("JSZX_TL_HOST")
+    if not h:
+        raise RuntimeError("缺少 JSZX_TL_HOST：复制 skill 根 .env.example 为 .env 并填写，或设置环境变量 JSZX_TL_HOST")
+    return h
 
 
 def _cred_file() -> str:
@@ -41,13 +69,14 @@ def _cred_file() -> str:
 
 
 def _root_pwd() -> str:
+    host = _host()
     with open(_cred_file(), encoding="utf-8") as f:
         for line in f:
-            if "10.10.127.15" in line and "`root`" in line and "/" in line:
+            if host in line and "`root`" in line and "/" in line:
                 for part in (p.strip() for p in line.split("|")):
                     if part.startswith("`root`") and "/" in part:
                         return part.split("/", 1)[1].strip().strip("`").strip()
-    raise RuntimeError("root credential for 10.10.127.15 not found")
+    raise RuntimeError(f"root credential for {host} not found")
 
 
 def workbench_admin() -> tuple[str, str]:
@@ -68,7 +97,7 @@ def client() -> paramiko.SSHClient:
     if known_hosts.exists():
         c.load_host_keys(str(known_hosts))
     c.set_missing_host_key_policy(paramiko.RejectPolicy())
-    c.connect(HOST, port=PORT, username=USER, password=_root_pwd(),
+    c.connect(_host(), port=PORT, username=USER, password=_root_pwd(),
               timeout=15, allow_agent=False, look_for_keys=False)
     return c
 

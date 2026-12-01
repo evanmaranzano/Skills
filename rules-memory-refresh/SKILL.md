@@ -14,13 +14,17 @@ description: >
 
 # rules-memory-refresh — 规则 / 记忆 / ai-memory 例行更新
 
-四层一次性对齐：`~/.agents/rules/`、`~/.agents/memory/` + `MEMORY.md`、各 harness 的 `AGENTS.md` 软链（权威源 `~/.agents/AGENTS.md`）、ai-memory（客户端 + `10.10.127.15:49374`）。
+四层一次性对齐：`~/.agents/rules/`、`~/.agents/memory/` + `MEMORY.md`、各 harness 的 `AGENTS.md` 软链（权威源 `~/.agents/AGENTS.md`）、ai-memory（客户端 + `<AI_MEMORY_HOST>:49374`）。
 
 **不要和 neat-freak 搞混**：neat-freak 整理项目 docs / 毕业记忆；本 skill 只动基础设施。不写 wiki 页、不 merge observation、不 prune 项目记忆。
 
 路径用 `%USERPROFILE%` / `~/.agents`，不要写死 `26566` 或 `Administrator`。凭据只运行时读，不打印、不写入 skill / 记忆 / commit。
 
 用户没明确要求时 **不 commit / 不 push**。`agent-memory` 09-14 已 merge origin/main（`8eeebbc`）。禁止 `pull --ff-only`，分叉时先 merge，冲突按最新业务事实。
+
+## 配置（.env）
+
+ai-memory 服务器地址不入库：复制 `rules-memory-refresh/.env.example` 为 `.env`（同目录，gitignore 忽略）并填写 `AI_MEMORY_HOST`（服务器内网地址）与 `AI_MEMORY_SERVER_URL=http://<AI_MEMORY_HOST>:49374`。执行前把下文 `<AI_MEMORY_HOST>` 换成 `.env` 中的值，或 `export AI_MEMORY_HOST=<值>` 后引用 `$AI_MEMORY_HOST`。
 
 ## 流程总览
 
@@ -38,14 +42,14 @@ description: >
 
 ## 1. 盘点
 
-内网必须旁路 Clash：`NO_PROXY`/`no_proxy=10.10.127.15`，并清掉进程里四套 `http(s)_proxy`。GitHub 必须带 `HTTPS_PROXY=http://127.0.0.1:7897`。
+内网必须旁路 Clash：`NO_PROXY`/`no_proxy=<AI_MEMORY_HOST>`，并清掉进程里四套 `http(s)_proxy`。GitHub 必须带 `HTTPS_PROXY=http://127.0.0.1:7897`。
 
 ```
 ai-memory --version
 # status 没有 --server-url。用户级环境变量不会自动进当前进程；
-# 本进程必须 export AI_MEMORY_SERVER_URL=http://10.10.127.15:49374 并清掉四套 proxy，
+# 本进程必须 export AI_MEMORY_SERVER_URL=http://<AI_MEMORY_HOST>:49374 并清掉四套 proxy，
 # 否则默认打 127.0.0.1:49374（连接拒绝）。
-AI_MEMORY_SERVER_URL=http://10.10.127.15:49374 ai-memory status
+AI_MEMORY_SERVER_URL=http://<AI_MEMORY_HOST>:49374 ai-memory status
 lark-cli --version && lark-cli doctor
 cd ~/.agents && git fetch && git status -sb && git merge-base HEAD origin/main
 ```
@@ -61,9 +65,9 @@ cd ~/.agents && git fetch && git status -sb && git merge-base HEAD origin/main
 | 端 | 位置 | 核对 |
 |---|---|---|
 | Windows 客户端 | `%USERPROFILE%\.local\bin\ai-memory.exe` | `--version` |
-| 15 容器 | 名 `ai-memory`，`10.10.127.15:49374` | `docker exec ai-memory ai-memory --version` |
+| 15 容器 | 名 `ai-memory`，`<AI_MEMORY_HOST>:49374` | `docker exec ai-memory ai-memory --version` |
 | 数据盘 | `/opt/data/ai-memory` → `/data` | inspect Binds |
-| 监听 | **HostIp=`10.10.127.15` HostPort=`49374`** | 不是 `0.0.0.0` / `127.0.0.1` |
+| 监听 | **HostIp=`<AI_MEMORY_HOST>` HostPort=`49374`** | 不是 `0.0.0.0` / `127.0.0.1` |
 | env | `/opt/data/ai-memory.env-2.0.0`（约 14 行） | 含 `LLM_API_KEY`，无 `AI_MEMORY_` 前缀 |
 | data-dir | `%LOCALAPPDATA%\ai-memory\` | `auth-token` 在这里 |
 | SSH | `video-workflow/scripts/om_ssh.py` / paramiko | **禁用 sshpass** |
@@ -74,9 +78,9 @@ cd ~/.agents && git fetch && git status -sb && git merge-base HEAD origin/main
 
 1. **默认 overlay，不重建容器。** `docker rm` / 新 `docker run` 才会掉回旧镜像。
 2. **Schema 单向。** 升完 pages=0 先停手，查是不是连错实例。
-3. 碰 `10.10.127.15` 必须 `NO_PROXY`；GitHub 必须 Clash。
+3. 碰 `<AI_MEMORY_HOST>` 必须 `NO_PROXY`；GitHub 必须 Clash。
 4. `gh -D` 用 `C:/Users/...`，不要 Git Bash 的 `/c/Users/...`。
-5. hooks/MCP **必须** `--server-url http://10.10.127.15:49374`。MCP 还要 `--auth-token`（从 data-dir 读，不打印）；漏了会删掉 Authorization → 401。
+5. hooks/MCP **必须** `--server-url http://<AI_MEMORY_HOST>:49374`。MCP 还要 `--auth-token`（从 data-dir 读，不打印）；漏了会删掉 Authorization → 401。
 6. 重建容器必须全文 `--env-file`，不要按 `AI_MEMORY_*` 过滤（会丢 `LLM_API_KEY`）。
 7. 不要改官方 managed skills（`<!-- ai-memory-managed: routing-skill -->`）。
 
@@ -93,7 +97,7 @@ Expand-Archive ...zip -DestinationPath ...\extracted -Force
 Copy-Item ...\extracted\ai-memory.exe $env:USERPROFILE\.local\bin\ai-memory.exe -Force
 ```
 
-验证前清代理：`NO_PROXY=10.10.127.15`，去掉四套 proxy，并 **export `AI_MEMORY_SERVER_URL`**（`status` 不接受 `--server-url`）。`ai-memory status` 的 `server:` 必须是 `http://10.10.127.15:49374`。
+验证前清代理：`NO_PROXY=<AI_MEMORY_HOST>`，去掉四套 proxy，并 **export `AI_MEMORY_SERVER_URL`**（`status` 不接受 `--server-url`）。`ai-memory status` 的 `server:` 必须是 `http://<AI_MEMORY_HOST>:49374`。
 
 MSYS 写文件用 `C:/tmp/...` 正斜杠，反斜杠会被吃掉。
 
@@ -109,7 +113,7 @@ install -o ai-memory -g ai-memory -m 0755 /tmp/ai-memory-linux-aarch64 /usr/loca
 docker restart ai-memory
 ```
 
-重启后 health 会 unhealthy 数分钟（2.2.0+ V61–V63 pages 表 backfill，8GB sqlite 曾 >2 分钟）。**不要当挂了就回滚。** 本机 `curl 127.0.0.1:49374` 一定失败；探测 `http://10.10.127.15:49374/mcp`，无 token → 401 才是活的。
+重启后 health 会 unhealthy 数分钟（2.2.0+ V61–V63 pages 表 backfill，8GB sqlite 曾 >2 分钟）。**不要当挂了就回滚。** 本机 `curl 127.0.0.1:49374` 一定失败；探测 `http://<AI_MEMORY_HOST>:49374/mcp`，无 token → 401 才是活的。
 
 只有需要新基础镜像，或容器已被 `docker rm`、可写层没了，才重建：本机 Docker Desktop 拉 `linux/arm64` → save → scp → 15 load → 完整 env-file 起同名容器。不要在 15 上 `docker pull`。
 
@@ -136,15 +140,15 @@ ai-memory install-instructions --target AGENTS.md --skills-scope global --skills
 
 ## 5. 刷新 hooks / MCP
 
-升级客户端后必做。先设**用户级** `AI_MEMORY_SERVER_URL=http://10.10.127.15:49374`，当前进程也要 export 同值。token 从 data-dir `auth-token` 读入变量，不 print。
+升级客户端后必做。先设**用户级** `AI_MEMORY_SERVER_URL=http://<AI_MEMORY_HOST>:49374`，当前进程也要 export 同值。token 从 data-dir `auth-token` 读入变量，不 print。
 
 官方端：`claude-code` `kimi-code` `codex` `open-code` `omp`；`~/.pi/agent` 存在则再刷 **pi**（只 `install-hooks --agent pi --apply`）。
 
 **zcode 永不 `install-hooks --apply`。** 2.2.x 官方列表已含 zcode，模板是直调 `ai-memory.exe`，且注明 ZCode **每轮都发 Stop、没有 SessionEnd**。`--apply` 会在公司 wrapper 旁追加直调 exe，每事件双写。用 `~/.zcode/hooks/ai-memory-zcode.ps1`（pwsh 7 + `-NoProfile`，禁止 powershell.exe 5.1；Stop 不得清 session 状态文件，只有 `session-end` 才删）。`install-mcp --client zcode --apply` 可以刷 MCP，刷完必须再确认 hooks 仍是 wrapper、没有 `ai-memory.exe` 直调。
 
 ```
-ai-memory install-hooks --agent <c> --apply --server-url http://10.10.127.15:49374
-ai-memory install-mcp   --client <c> --apply --server-url http://10.10.127.15:49374 --auth-token <from-file>
+ai-memory install-hooks --agent <c> --apply --server-url http://<AI_MEMORY_HOST>:49374
+ai-memory install-mcp   --client <c> --apply --server-url http://<AI_MEMORY_HOST>:49374 --auth-token <from-file>
 ```
 
 `install-hooks` 的选择器是 `--agent`，不是 `--client`。`install-mcp --client pi` 会失败：Pi 没有原生 mcp.json，MCP 走 hooks 生成的 TS 桥，不要写 `~/.pi/agent/mcp.json`。
@@ -153,7 +157,7 @@ ai-memory install-mcp   --client <c> --apply --server-url http://10.10.127.15:49
 
 2.1.0+ TS 扩展 `TOKEN = null` + `resolveToken()` 是正常的，不要手补（#625 已进模板）。改完的客户端必须重启。
 
-扫残留（只数次数）：`127.0.0.1:49374` 应为 0（bak/会话日志除外）；`10.10.127.15:49374` 应出现在 claude/kimi/codex/zcode/omp/opencode 的 MCP 配置里。JSON 应有 `headers.Authorization`（长度约 71）。WindowsApps 的 `pwsh.exe` 0 字节 shim 不要写进 hook `command`，用真实 `WindowsApps\Microsoft.PowerShell_*\pwsh.exe`。
+扫残留（只数次数）：`127.0.0.1:49374` 应为 0（bak/会话日志除外）；`<AI_MEMORY_HOST>:49374` 应出现在 claude/kimi/codex/zcode/omp/opencode 的 MCP 配置里。JSON 应有 `headers.Authorization`（长度约 71）。WindowsApps 的 `pwsh.exe` 0 字节 shim 不要写进 hook `command`，用真实 `WindowsApps\Microsoft.PowerShell_*\pwsh.exe`。
 
 ## 6. 健康检查（只报告不乱修）
 
@@ -185,7 +189,7 @@ ai-memory embed --dry-run    # 只看本机桶；服务器缺失须 docker exec 
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `curl 127.0.0.1:49374` 失败 | 端口只绑 15 | 用 `10.10.127.15:49374`；无 token 的 401 = 活着 |
+| `curl 127.0.0.1:49374` 失败 | 端口只绑 15 | 用 `<AI_MEMORY_HOST>:49374`；无 token 的 401 = 活着 |
 | CLI 打 15 返回 502 | 小写 `http_proxy` 走 Clash | `NO_PROXY` 并清四套 proxy |
 | `install-mcp` 后全 401 | 没带 `--auth-token` | 从 data-dir 读再 apply |
 | MCP 变成 127.0.0.1 | 没带 `--server-url` | 先设用户级环境变量，再六端重刷 |

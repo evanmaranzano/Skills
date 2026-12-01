@@ -1,34 +1,65 @@
 #!/usr/bin/env python3
-# fw_dnat.py — 安恒明御 DAS-Gateway-A1 (10.10.127.254) 目的NAT 全脚本化操作
+# fw_dnat.py — 安恒明御 DAS-Gateway-A1（防火墙）目的NAT 全脚本化操作
 # 2026-10-21 实测固化：登录/建服务对象/建DNAT/调序/删除 全程无浏览器。
-# 凭据走环境变量，绝不落盘：FW_HOST FW_USER FW_PASS
-#   export FW_HOST=https://10.10.127.254 FW_USER=admin FW_PASS='...'
+# 地址与凭据走环境变量/.env，绝不落盘：FW_HOST FW_USER FW_PASS
+#   .env（skill 根，gitignore）写 FW_HOST=https://<防火墙内网地址>；或 export FW_HOST=...
 #
 # 用法:
 #   fw_dnat.py login                                  # 只测登录
 #   fw_dnat.py list                                   # 列 DNAT 规则(全分页,按匹配顺序)
 #   fw_dnat.py services                               # 列自定义服务对象(全分页)
 #   fw_dnat.py add-service TCP3001 3001 --desc "xx"   # 建服务对象
-#   fw_dnat.py add-dnat 3001 --to 10.10.127.15 --desc "xx"   # 建 DNAT(对象不存在则自动建)
+#   fw_dnat.py add-dnat 3001 --to <JSZX_TL_HOST> --desc "xx"   # 建 DNAT(对象不存在则自动建)
 #   fw_dnat.py move-before 28 22                      # 规则28 移到规则22之前
 #   fw_dnat.py delete 28                              # 删规则28(对象另行在页面上删)
 #   fw_dnat.py watch 28 29                            # 轮询匹配计数
-#   fw_dnat.py open-port 33001 --to 10.10.127.15 --desc "molispark-demo 孵化平台"
+#   fw_dnat.py open-port 33001 --to <JSZX_TL_HOST> --desc "molispark-demo 孵化平台"
 #       # 一条龙: 冲突检查→建对象→建DNAT→移到兜底前→报命中等待
 #
 # 依赖: requests pycryptodome pillow + 系统 tesseract 命令
 import base64, io, json, os, re, subprocess, sys, time, warnings
+from pathlib import Path
 
-warnings.filterwarnings("ignore")
 import requests
 from Crypto.Cipher import PKCS1_v1_5
 from Crypto.PublicKey import RSA
 from PIL import Image
 
-BASE = os.environ.get("FW_HOST", "https://10.10.127.254").rstrip("/")
+warnings.filterwarnings("ignore")
+
+
+def _load_env_file():
+    """读取脚本同目录或 skill 根的 .env；不覆盖已存在的环境变量（环境变量优先）。"""
+    here = Path(__file__).resolve().parent
+    for p in (here / ".env", here.parent / ".env"):
+        if not p.is_file():
+            continue
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            if key.startswith("export "):
+                key = key[len("export "):].strip()
+            os.environ.setdefault(key, val.strip().strip('"').strip("'"))
+
+
+_load_env_file()
+
+BASE = os.environ.get("FW_HOST", "").rstrip("/")
 USER = os.environ.get("FW_USER", "admin")
 PW = os.environ.get("FW_PASS")
 NP = {"http": None, "https": None}          # 禁走本机代理(VPN 内网地址)
+
+
+def _tl_host():
+    """DNAT 默认目标（15 号机）；未显式 --to 时使用。缺失即报错，不回退硬编码。"""
+    h = os.environ.get("JSZX_TL_HOST")
+    if not h:
+        sys.exit("FATAL: 缺少 JSZX_TL_HOST（DNAT 默认目标内网 IP）：复制 .env.example 为 .env 并填写，或 export JSZX_TL_HOST")
+    return h
+
 
 def _resolve_creds():
     """凭据解析顺序: 环境变量 > ~/.config/jszx/creds.env > DeskBox 权威文档(轮换自动跟随)"""
@@ -80,6 +111,8 @@ def ocr(img_bytes):
 
 class FW:
     def __init__(self):
+        if not BASE:
+            sys.exit("FATAL: 缺少 FW_HOST（防火墙 webui 基址，含 https://）：复制 .env.example 为 .env 并填写，或 export FW_HOST")
         _resolve_creds()
         if not PW:
             sys.exit("FATAL: 凭据未找到(设 FW_PASS, 或建 ~/.config/jszx/creds.env, 或确保 DeskBox 文档可读)")
@@ -238,7 +271,7 @@ def main():
         svc = getopt("--service", f"TCP{port}")
         if not fw._service_exists(svc):
             fw.add_service(svc, port, getopt("--desc", ""))
-        fw.add_dnat(svc, port, getopt("--to", "10.10.127.15"), getopt("--desc", ""),
+        fw.add_dnat(svc, port, getopt("--to") or _tl_host(), getopt("--desc", ""),
                     getopt("--trans-port"))
     elif cmd == "move-before":
         FW().move_before(int(args[1]), int(args[2]))
@@ -248,7 +281,7 @@ def main():
         FW().watch(args[1:], int(getopt("--seconds", "30")))
     elif cmd == "open-port":
         port = int(args[1])
-        to_ip = getopt("--to", "10.10.127.15")
+        to_ip = getopt("--to") or _tl_host()
         desc = getopt("--desc", f"port-{port}")
         fw = FW()
         rules = fw.dnat_rules()

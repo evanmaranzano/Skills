@@ -4,14 +4,14 @@
 # 适用: 服务在容器内层(未用 -p 发布到宿主), 宿主需承接公网 DNAT 流量。
 #
 # 用法(在目标服务器上执行):
-#   NAME=molispark-demo MAPS="3001:172.17.0.6:3000 33001:172.17.0.6:33000" bash host_forward.sh
+#   NAME=molispark-demo MAPS="3001:<CONTAINER_IP>:3000 33001:<CONTAINER_IP>:33000" bash host_forward.sh
 #
 # ⚠️ 脆弱点: 目标容器 IP 是 docker 动态分配, 容器重建后需改本脚本并重跑。
 # ⚠️ 执行前自查: ss -tln 确认宿主端口空闲; 宿主到容器IP:端口 curl 可通。
 set -euo pipefail
 
 NAME=${NAME:?need NAME}
-MAPS=${MAPS:?need MAPS, e.g. "3001:172.17.0.6:3000 33001:172.17.0.6:33000"}
+MAPS=${MAPS:?need MAPS, e.g. "3001:<CONTAINER_IP>:3000 33001:<CONTAINER_IP>:33000"}
 
 # 0) 宿主端口占用检查
 for m in ${MAPS}; do
