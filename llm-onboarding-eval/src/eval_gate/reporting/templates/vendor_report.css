@@ -1,0 +1,165 @@
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimHei", sans-serif;
+  color: #1f2328;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+.cover-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.cover-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.5px;
+}
+
+.cover-subtitle {
+  font-size: 11.5px;
+  color: #6b7280;
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px 0;
+  font-size: 11.5px;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #d1d5db;
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background-color: #ebf3fa;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.meta-table td.meta-label {
+  width: 28%;
+  background-color: #f3f4f6;
+  color: #374151;
+  font-weight: 500;
+}
+
+.meta-table td.meta-value {
+  width: 72%;
+  color: #111827;
+}
+
+h2.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin: 18px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid #4a90e2;
+  break-after: avoid;
+}
+
+h3.sub-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  margin: 14px 0 4px 0;
+  break-after: avoid;
+}
+
+.headline-note {
+  font-size: 11px;
+  color: #4b5563;
+  margin: 0 0 6px 0;
+  break-after: avoid;
+}
+
+.dim-block {
+  margin-bottom: 12px;
+}
+
+.group-row td {
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #374151;
+}
+
+.status-badge {
+  font-weight: 500;
+}
+
+.status-pass {
+  color: #1e8e3e;
+}
+
+.status-fail {
+  color: #d93025;
+}
+
+.status-inconclusive {
+  color: #e37400;
+}
+
+.status-display {
+  color: #5f6368;
+}
+
+.status-muted {
+  color: #6b7280;
+}
+
+.explain-block {
+  margin-top: 8px;
+}
+
+.explain-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 12px 0 4px 0;
+}
+
+.explain-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #374151;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.explain-list li {
+  margin-bottom: 3px;
+}
+
+.page-break-before {
+  break-before: page;
+  page-break-before: always;
+}

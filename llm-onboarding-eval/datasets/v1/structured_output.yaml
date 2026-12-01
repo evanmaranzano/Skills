@@ -1,0 +1,125 @@
+version: "1.0"
+suite: structured_output
+cases:
+  - case_id: S01_nested_order
+    description: 嵌套订单结构与数值类型约束
+    forbid_markdown_fence: true
+    request:
+      messages:
+        - role: system
+          content: "只输出纯 JSON，不要包含 Markdown 代码块标记或解释文字。"
+        - role: user
+          content: "根据信息输出 JSON：order_id 为 ORD-1001，customer 为 星辰科技，items 为一个包含两项的数组：第1项 name=网关模块、qty=2、price=150.5；第2项 name=光纤跳线、qty=4、price=25。"
+      temperature: 0.0
+      max_tokens: 256
+    schema:
+      type: object
+      additionalProperties: false
+      required: [order_id, customer, items]
+      properties:
+        order_id: { type: string, pattern: "^ORD-[0-9]{4}$" }
+        customer: { type: string, minLength: 1 }
+        items:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, qty, price]
+            properties:
+              name: { type: string }
+              qty: { type: integer, minimum: 1 }
+              price: { type: number, minimum: 0 }
+
+  - case_id: S02_strict_enum_nullable
+    description: 严格枚举与可空字段约束
+    forbid_markdown_fence: true
+    request:
+      messages:
+        - role: system
+          content: "仅返回纯 JSON。"
+        - role: user
+          content: "输出支付状态 JSON：tx_id 为 TX-902，status 为 PAID，discount 为 null。"
+      temperature: 0.0
+      max_tokens: 128
+    schema:
+      type: object
+      additionalProperties: false
+      required: [tx_id, status, discount]
+      properties:
+        tx_id: { type: string }
+        status: { type: string, enum: [PENDING, PAID, CANCELLED] }
+        discount: { type: ["number", "null"] }
+
+  - case_id: S03_regex_date_sku
+    description: 正则格式（日期与SKU）强校验
+    forbid_markdown_fence: true
+    request:
+      messages:
+        - role: system
+          content: "仅返回纯 JSON，禁止任何额外文本。"
+        - role: user
+          content: "输出入库单 JSON：date 为 2026-11-30，sku 为 SKU-4082，passed 为 true。"
+      temperature: 0.0
+      max_tokens: 128
+    schema:
+      type: object
+      additionalProperties: false
+      required: [date, sku, passed]
+      properties:
+        date: { type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        sku: { type: string, pattern: "^SKU-[0-9]{4}$" }
+        passed: { type: boolean }
+
+  - case_id: S04_metric_summary_array
+    description: 指标列表数组与数值边界校验
+    forbid_markdown_fence: true
+    request:
+      messages:
+        - role: system
+          content: "仅返回纯 JSON。"
+        - role: user
+          content: "输出评测摘要 JSON：env 为 prod-cn，metrics 包含 2 个对象，分别为 name=success_rate, value=0.98 和 name=p90_ms, value=1200。"
+      temperature: 0.0
+      max_tokens: 192
+    schema:
+      type: object
+      additionalProperties: false
+      required: [env, metrics]
+      properties:
+        env: { type: string }
+        metrics:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, value]
+            properties:
+              name: { type: string }
+              value: { type: number, minimum: 0 }
+
+  - case_id: S05_alert_payload
+    description: 运维告警结构与严重级别枚举校验
+    forbid_markdown_fence: true
+    request:
+      messages:
+        - role: system
+          content: "仅返回纯 JSON，不要加 ```json 围栏。"
+        - role: user
+          content: "输出告警 JSON：severity 为 P1，service 为 gateway-east，triggered 为 true，tags 为 [latency, cache]。"
+      temperature: 0.0
+      max_tokens: 192
+    schema:
+      type: object
+      additionalProperties: false
+      required: [severity, service, triggered, tags]
+      properties:
+        severity: { type: string, enum: [P0, P1, INFO] }
+        service: { type: string }
+        triggered: { type: boolean }
+        tags:
+          type: array
+          minItems: 2
+          items: { type: string }

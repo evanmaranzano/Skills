@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>内部排障详报 - {{ summary.run_id }}</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; color: #1f2937; font-size: 13px; }
+    h1 { font-size: 20px; border-bottom: 2px solid #2563eb; padding-bottom: 8px; }
+    h2 { font-size: 16px; margin-top: 22px; color: #111827; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; overflow-x: auto; max-width: 520px; white-space: pre-wrap; word-break: break-all; margin: 0; font-size: 11px; }
+    .badge-fail { color: #dc2626; font-weight: 600; }
+    .badge-pass { color: #16a34a; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>内部排障详报（仅供研发与测试排查，勿外发供应商）</h1>
+  <p>
+    <strong>报告编号：</strong>{{ summary.run_id }} |
+    <strong>供应商：</strong>{{ summary.provider_name }} |
+    <strong>目标模型：</strong>{{ summary.target_model }} |
+    <strong>结论：</strong><span class="{{ 'badge-pass' if summary.conclusion == '通过' else 'badge-fail' }}">{{ summary.conclusion }}</span>
+  </p>
+
+  <h2>一、未通过用例明细 ({{ details.failed_cases|length }})</h2>
+  {% if details.failed_cases %}
+  <table>
+    <thead>
+      <tr>
+        <th>协议</th>
+        <th>能力集</th>
+        <th>Case ID</th>
+        <th>子项</th>
+        <th>有效</th>
+        <th>失败原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fc in details.failed_cases %}
+      <tr>
+        <td>{{ fc.protocol }}</td>
+        <td>{{ fc.suite }}</td>
+        <td>{{ fc.case_id }}</td>
+        <td>{{ fc.sub_key }}</td>
+        <td>{{ '是' if fc.valid else '否' }}</td>
+        <td class="badge-fail">{{ fc.reason }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>本次评测所有用例均通过。</p>
+  {% endif %}
+
+  <h2>二、异常遥测与计费审计事件 ({{ details.error_events|length }})</h2>
+  {% if details.error_events %}
+  <table>
+    <thead>
+      <tr>
+        <th>协议</th>
+        <th>Case ID</th>
+        <th>HTTP</th>
+        <th>错误类型 / 说明</th>
+        <th>Usage 异常</th>
+        <th>原始响应片段</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in details.error_events %}
+      <tr>
+        <td>{{ ev.protocol }}</td>
+        <td>{{ ev.case_id }}</td>
+        <td>{{ ev.http_status or '-' }}</td>
+        <td>{{ ev.error_type }}: {{ ev.error_message }}</td>
+        <td>{{ ev.usage_anomaly_reasons if ev.usage_anomaly else '-' }}</td>
+        <td><pre>{{ ev.raw_response_json[:600] }}</pre></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>无 HTTP 错误、空回复或 Usage 计费异常事件。</p>
+  {% endif %}
+</body>
+</html>

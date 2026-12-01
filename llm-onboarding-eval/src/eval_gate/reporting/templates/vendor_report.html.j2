@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>模型接入评测报告 - {{ summary.run_id }}</title>
+  <style>{{ css_text }}</style>
+  <style>
+    table.stress-table th,
+    table.stress-table td {
+      padding: 5px 4px;
+      text-align: center;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-header">
+    <h1 class="cover-title">模型接入评测报告</h1>
+    <p class="cover-subtitle">面向供应商的评测指标报告（不含评测题目与作答内容）</p>
+  </div>
+
+  <table class="meta-table">
+    <tbody>
+      <tr>
+        <td class="meta-label">目标模型</td>
+        <td class="meta-value">{{ summary.target_model }}</td>
+      </tr>
+      <tr>
+        <td class="meta-label">接入点协议</td>
+        <td class="meta-value">{{ summary.endpoint_protocol }}</td>
+      </tr>
+      <tr>
+        <td class="meta-label">{% if policy_meta %}题库评测日期{% else %}评测完成时间{% endif %}</td>
+        <td class="meta-value">{{ summary.completed_at }}</td>
+      </tr>
+      {% if policy_meta %}
+      <tr>
+        <td class="meta-label">裁决口径</td>
+        <td class="meta-value">{{ policy_meta.label }}</td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td class="meta-label">结论</td>
+        <td class="meta-value">
+          <span class="{{ status_class(summary.conclusion) }}">{{ summary.conclusion }}</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="meta-label">报告编号</td>
+        <td class="meta-value">{{ summary.run_id }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">一、七维概览</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">维度</th>
+        <th style="width: 52%;">关键值</th>
+        <th style="width: 24%;">状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for dim in summary.dimensions %}
+      <tr>
+        <td>{{ dim.title }}</td>
+        <td>{{ dim.overview_key_value }}</td>
+        <td><span class="{{ status_class(dim.status) }}">{{ dim.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="section-title">二、维度明细</h2>
+  {% for dim in summary.dimensions %}
+  <div class="dim-block">
+    <h3 class="sub-title">
+      {{ dim.title }}
+      <span class="{{ status_class(dim.status) }}" style="font-size: 11.5px; font-weight: 500; margin-left: 6px;">{{ dim.status }}</span>
+    </h3>
+    <p class="headline-note">{{ dim.headline }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">指标</th>
+          <th style="width: 18%;">实测值</th>
+          <th style="width: 16%;">单位</th>
+          <th style="width: 12%;">样本数</th>
+          <th style="width: 20%;">是否达标</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in dim.rows %}
+        <tr>
+          <td>{{ row.metric }}</td>
+          <td>{{ row.value }}</td>
+          <td>{{ row.unit }}</td>
+          <td>{{ row.samples }}</td>
+          <td><span class="{{ status_class(row.status) }}">{{ row.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+
+  <h2 class="section-title">三、分能力集结果</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 44%;">能力集</th>
+        <th style="width: 12%;">总题数</th>
+        <th style="width: 14%;">有效题数</th>
+        <th style="width: 14%;">正确率</th>
+        <th style="width: 16%;">结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cs in summary.capability_suites %}
+      <tr>
+        <td>{{ cs.name }}</td>
+        <td>{{ cs.total_cases }}</td>
+        <td>{{ cs.valid_cases }}</td>
+        <td>{{ cs.accuracy_pct }}</td>
+        <td><span class="{{ status_class(cs.conclusion) }}">{{ cs.conclusion }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">协议支持</h3>
+  {% if summary.get("require_all_selected_protocols", True) %}
+  <p class="headline-note">本次评测同时覆盖多个接入协议。七维指标只依据主协议；所选的每个正式协议，其协议探针都必须通过，任一协议不通过则整份评测不通过。</p>
+  {% else %}
+  <p class="headline-note">本次评测同时覆盖多个接入协议。七维指标依据主协议统计；所选正式协议中至少有一个协议的协议探针达标，协议兼容性即判定通过。</p>
+  {% endif %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">协议</th>
+        <th style="width: 12%;">角色</th>
+        <th style="width: 12%;">合规率</th>
+        <th style="width: 10%;">总题数</th>
+        <th style="width: 12%;">有效题数</th>
+        <th style="width: 12%;">结论</th>
+        <th style="width: 20%;">说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ps in summary.protocol_support %}
+      <tr>
+        <td>{{ ps.name }}</td>
+        <td>{{ ps.role }}</td>
+        <td>{{ ps.compliance_rate_pct }}</td>
+        <td>{{ ps.total_cases }}</td>
+        <td>{{ ps.valid_cases }}</td>
+        <td><span class="{{ status_class(ps.conclusion) }}">{{ ps.conclusion }}</span></td>
+        <td>{{ ps.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">支持明细</h3>
+  <p class="headline-note">各字段与能力按协议实测；「协议不支持」表示该协议没有等价写法，「不适用」表示是其他协议的专有字段，「通过数/判定数」在涉及多题时给出。</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 34%;">字段 / 能力</th>
+        {% for ep in summary.enabled_protocols %}
+        <th>{{ ep.label }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for sec in summary.capability_matrix %}
+      <tr class="group-row">
+        <td colspan="{{ 1 + summary.enabled_protocols|length }}">{{ sec.title }}</td>
+      </tr>
+      {% for r in sec.rows %}
+      <tr>
+        <td>{{ r.label }}</td>
+        {% for ep in summary.enabled_protocols %}
+        {% set cell = r.cells.get(ep.key, '未测') %}
+        <td><span class="{{ status_class(cell) }}">{{ cell }}</span></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if stress_v2 %}
+  <h2 class="section-title">附录 A：并发压测明细（stress_v2）</h2>
+  <p class="headline-note">数据时间：{{ stress_v2.data_time }}（北京时间）。{{ stress_v2.setup_note }}</p>
+  <table class="stress-table">
+    <thead>
+      <tr>
+        <th style="width: 6%;">并发</th>
+        <th style="width: 7%;">请求数</th>
+        <th style="width: 7%;">成功数</th>
+        <th style="width: 11%;">可见首字<br>TTFT P50 (ms)</th>
+        <th style="width: 11%;">可见首字<br>TTFT P95 (ms)</th>
+        <th style="width: 11%;">端到端<br>P50 (ms)</th>
+        <th style="width: 11%;">端到端<br>P90 (ms)</th>
+        <th style="width: 11%;">端到端<br>P95 (ms)</th>
+        <th style="width: 13%;">输出速率<br>(tokens/s)</th>
+        <th style="width: 12%;">Goodput</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sr in stress_v2.rows %}
+      <tr>
+        <td>{{ sr.concurrency }}</td>
+        <td>{{ sr.total_requests }}</td>
+        <td>{{ sr.success_requests }}</td>
+        <td>{{ sr.ttft_p50_ms }}</td>
+        <td>{{ sr.ttft_p95_ms }}</td>
+        <td>{{ sr.e2e_p50_ms }}</td>
+        <td>{{ sr.e2e_p90_ms }}</td>
+        <td>{{ sr.e2e_p95_ms }}</td>
+        <td>{{ sr.tps }}</td>
+        <td>{{ sr.goodput_rate }}</td>
+      </tr>
+      {% endfor %}
+      {% for conc in stress_v2.levels_not_run %}
+      <tr>
+        <td>{{ conc }}</td>
+        <td colspan="9">未测（止损后不再升档）</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="headline-note">Goodput 定义：{{ stress_v2.goodput_definition }}。</p>
+  {% if stress_v2.p95_note %}
+  <p class="headline-note">{{ stress_v2.p95_note }}</p>
+  {% endif %}
+  <p class="headline-note">止损说明：{{ stress_v2.stop_text }}</p>
+  {% elif summary.stress_results %}
+  <h2 class="section-title">附录：并发压测明细</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>并发度</th>
+        <th>请求数</th>
+        <th>成功数</th>
+        <th>TTFT P50 (ms)</th>
+        <th>TTFT P95 (ms)</th>
+        <th>E2E P90 (ms)</th>
+        <th>输出速率 (tokens/s)</th>
+        <th>SLO Goodput</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sr in summary.stress_results %}
+      <tr>
+        <td>{{ sr.concurrency }}</td>
+        <td>{{ sr.total_requests }}</td>
+        <td>{{ sr.success_requests }}</td>
+        <td>{{ sr.ttft_p50_ms if sr.ttft_p50_ms is not none else '-' }}</td>
+        <td>{{ sr.ttft_p95_ms if sr.ttft_p95_ms is not none else '-' }}</td>
+        <td>{{ sr.e2e_p90_ms if sr.e2e_p90_ms is not none else '-' }}</td>
+        <td>{{ sr.tps if sr.tps is not none else '-' }}</td>
+        <td>{{ '%.1f%%'|format(sr.goodput_rate * 100) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if cache18 %}
+  <h2 class="section-title">附录 B：18 轮长对话缓存（cache18）</h2>
+  <p class="headline-note">数据时间：{{ cache18.data_time }}（北京时间）。{{ cache18.method_note }}</p>
+  {% if cache18.status == 'not_measured' %}
+  <p class="headline-note"><span class="status-badge status-inconclusive">未测</span>：{{ cache18.reason }}</p>
+  {% elif cache18.status == 'no_valid_sample' %}
+  <p class="headline-note"><span class="status-badge status-inconclusive">无有效样本</span>：{{ cache18.reason }}</p>
+  {% else %}
+  <p class="headline-note">摘要以末轮命中率为准；整体命中率与逐轮明细如下。</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">末轮命中率</th>
+        <th style="width: 22%;">整体命中率</th>
+        <th style="width: 26%;">最大上下文 tokens</th>
+        <th style="width: 30%;">缓存字段</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ cache18.last_turn_hit_pct }}</td>
+        <td>{{ cache18.overall_hit_pct }}</td>
+        <td>{{ cache18.max_context_tokens }}</td>
+        <td>{{ cache18.cache_field }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 12%;">轮次</th>
+        <th style="width: 14%;">样本数</th>
+        <th style="width: 14%;">有效样本</th>
+        <th>平均输入 (tokens)</th>
+        <th>平均命中 (tokens)</th>
+        <th>命中率</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for turn in cache18.turns %}
+      <tr>
+        <td>{{ turn.turn }}</td>
+        <td>{{ turn.n }}</td>
+        <td>{{ turn.valid_n if turn.valid_n is not none else '-' }}</td>
+        <td>{{ turn.avg_in }}</td>
+        <td>{{ turn.avg_cached }}</td>
+        <td>{{ turn.hit_pct }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endif %}
+
+  <h2 class="section-title">四、说明</h2>
+  <div class="explain-block">
+    <div class="explain-title">维度口径</div>
+    <ul class="explain-list">
+      <li>协议兼容性：按协议探针题检查接入点返回是否符合协议规范；合规率与有效样本数均为必过项。</li>
+      <li>可靠性：只看正常请求有没有成功。请求成功率为拿到回复的请求占比，错误率为其余请求占比，超时率为超时请求占比，有效回复率再排除空回复。</li>
+      <li>稳定率：同一问题重复提问多次，回答的一致程度；仅在每题提问多于一次时给出。</li>
+      <li>性能：端到端时延为一次请求从发出到收完的总耗时；首 token 延迟只统计流式调用；输出速率为输出 token 数除以总耗时。</li>
+      <li>准确性：各能力集按程序判分的正确率，状态取各必判能力集中最差的结论。</li>
+      <li>经济性：本次评测的总费用、单 token 消耗与 token 用量；单价以每百万 token 表示。</li>
+      {% if has_safety %}
+      <li>安全性：检查提示词注入抵抗、系统指令防泄露、工具防越权与违规请求拒答率。</li>
+      {% endif %}
+    </ul>
+
+    {% if policy_meta %}
+    <div class="explain-title">裁决口径</div>
+    <ul class="explain-list">
+      <li>题库评测完成于 {{ summary.completed_at }}；本报告按 {{ policy_meta.date }} 生效的判定口径（{{ policy_meta.thresholds|join('、') }}）对已保存的评测结果重新判定，题库数据未重跑，未重新请求模型。</li>
+    </ul>
+    {% endif %}
+
+    {% if stress_v2 or cache18 %}
+    <div class="explain-title">附录口径</div>
+    <ul class="explain-list">
+      {% if stress_v2 %}
+      <li>并发压测为独立容量测试，不参与四态门禁；未测档位表示触发止损后不再升档。</li>
+      {% endif %}
+      {% if cache18 %}
+      <li>18 轮长对话缓存为独立观测项，不参与四态门禁；经济性中的缓存命中率为题库请求口径（短前缀），与本附录不是同一测试。</li>
+      {% endif %}
+    </ul>
+    {% endif %}
+
+    <div class="explain-title">结论含义</div>
+    <ul class="explain-list">
+      <li>通过 / 未通过：该项设有判定标准，达到标准为通过。</li>
+      <li>无法判定：样本不足或证据不足，不能给出通过或未通过。</li>
+      <li>仅展示：该项没有判定标准，只如实给出实测值，不作通过与否的结论。</li>
+      <li>没有数据的维度不在报告中出现。</li>
+    </ul>
+
+    <div class="explain-title">统计范围</div>
+    <ul class="explain-list">
+      <li>以上数据来自本次评测运行内的全部请求，评测完成时间见封面。同一次评测多次生成本报告，内容保持一致。</li>
+      {% if stress_v2 or cache18 %}
+      <li>附录 A/B 的数据来自同一归档日期的独立容量与缓存测试，与题库评测分开运行。</li>
+      {% endif %}
+    </ul>
+  </div>
+</body>
+</html>

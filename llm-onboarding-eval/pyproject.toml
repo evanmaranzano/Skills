@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-onboarding-eval"
+version = "0.1.0"
+description = "Standardized 3-protocol automated LLM onboarding evaluation, gate verification, and sanitized PDF reporting pipeline"
+readme = "SKILL.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "Jinja2>=3.1",
+    "jsonschema>=4.22",
+    "click>=8.1",
+    "rich>=13.7",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "playwright>=1.45",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pymupdf>=1.24",
+]
+weasyprint = [
+    "weasyprint>=62.0",
+]
+
+[project.scripts]
+eval-gate = "eval_gate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eval_gate"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]

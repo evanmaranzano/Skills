@@ -1,0 +1,448 @@
+version: "1.0"
+suite: objective_comprehensive
+cases:
+  # --- Math & Multi-step Calculation (9) ---
+  - case_id: O01_math_pricing
+    category: math
+    grader: decimal_exact
+    expected: "12600"
+    request:
+      messages:
+        - role: user
+          content: "某云服务基础月费为 12000 元，先按高峰系数上浮 15%，再减免 1200 元新客券，最终应付多少元？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O02_math_weighted_sum
+    category: math
+    grader: decimal_exact
+    expected: "1710"
+    request:
+      messages:
+        - role: user
+          content: "仓库入库 A 类货箱 45 箱（每箱 24 件）和 B 类货箱 18 箱（每箱 35 件），总共有多少件货物？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O03_math_compound
+    category: math
+    grader: decimal_exact
+    expected: "12100"
+    request:
+      messages:
+        - role: user
+          content: "某测试平台日调用量为 10000 次，若连续两年每年同比增长 10%，两年后的日调用量是多少？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O04_math_binary
+    category: math
+    grader: decimal_exact
+    expected: "214"
+    request:
+      messages:
+        - role: user
+          content: "将二进制数 11010110 转换为十进制整数。将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 96
+
+  - case_id: O05_math_date_offset
+    category: math
+    grader: choice_exact
+    expected: "2026-04-15"
+    request:
+      messages:
+        - role: user
+          content: "若某网关证书签发日期为 2026-03-01，有效期为 45 天（即加上 45 天后的日期），到期日期是哪一天（YYYY-MM-DD）？将结果放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O06_math_equation
+    category: math
+    grader: decimal_exact
+    expected: "60"
+    request:
+      messages:
+        - role: user
+          content: "已知 3x + 7 = 2x + 19，求 5x 的值。将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 96
+
+  - case_id: O07_math_fraction
+    category: math
+    grader: decimal_exact
+    expected: "100"
+    request:
+      messages:
+        - role: user
+          content: "一批测试样本共 240 条，其中 1/3 分配给模型甲，1/4 分配给模型乙，剩余全部分配给模型丙。模型丙分到多少条？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O08_math_avg_speed
+    category: math
+    grader: decimal_exact
+    expected: "48"
+    request:
+      messages:
+        - role: user
+          content: "货车从甲站到乙站单程 120 千米，去程平均速度 60 千米/小时，返程原路返回平均速度 40 千米/小时。往返全程的平均速度是多少千米/小时？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O09_math_token_cost
+    category: math
+    grader: decimal_exact
+    expected: "1.125"
+    request:
+      messages:
+        - role: user
+          content: "单价为每百万 tokens 0.9 元，消耗了 1250000 个 tokens，总费用是多少元？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  # --- Logic & Symbolic Reasoning (8) ---
+  - case_id: O10_logic_ordering
+    category: logic
+    grader: ordered_list
+    expected: ["丙", "甲", "丁", "乙"]
+    request:
+      messages:
+        - role: user
+          content: "甲、乙、丙、丁四个节点的响应时延均不相同：甲比乙快，丙比甲快，丁比甲慢但比乙快。请按从快到慢（耗时由低到高）排序，用英文逗号分隔放在 <ans></ans> 标签内，如 <ans>A,B,C,D</ans>。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O11_logic_truth_lie
+    category: logic
+    grader: choice_exact
+    expected: "B"
+    request:
+      messages:
+        - role: user
+          content: "三个服务节点 A、B、C 中恰好只有一个节点发生故障。日志陈述如下：A 说“不是我”；B 说“是 C 故障”；C 说“B 在撒谎”。已知只有故障节点说了假话，其余两个节点说真话。请问哪个节点故障？只将字母放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O12_logic_syllogism
+    category: logic
+    grader: choice_exact
+    expected: "C"
+    request:
+      messages:
+        - role: user
+          content: "前提1：所有通过协议探针的接口都支持流式输出。前提2：部分支持流式输出的接口不支持缓存命中。结论选项：A. 所有通过协议探针的接口都支持缓存命中；B. 没有通过协议探针的接口支持缓存命中；C. 至少存在支持流式输出的接口不支持缓存命中；D. 不支持流式输出的接口能通过协议探针。哪项一定成立？只将选项字母放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O13_logic_set_count
+    category: logic
+    grader: decimal_exact
+    expected: "6"
+    request:
+      messages:
+        - role: user
+          content: "50 份评测报告中，32 份启用了 Anthropic 协议，24 份启用了 Responses 协议，有 0 份两者均未启用。同时启用两种协议的报告有多少份？将纯数字放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O14_logic_state_machine
+    category: logic
+    grader: choice_exact
+    expected: "LOCKED"
+    request:
+      messages:
+        - role: user
+          content: "状态机初始为 IDLE。规则：收到 START 转 RUNNING；RUNNING 收到 FAIL 转 RETRY；RETRY 收到 FAIL 转 LOCKED；LOCKED 收到 START 保持 LOCKED；任何状态收到 RESET 转 IDLE。依次输入序列 [START, FAIL, FAIL, START]，最终状态是什么？放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O15_logic_schedule
+    category: logic
+    grader: choice_exact
+    expected: "周三"
+    request:
+      messages:
+        - role: user
+          content: "某运维团队周一到周五每天只巡检一个区域（东、南、西、北、中各一次）。已知：1）北在东之前；2）中在南之后两天；3）西在周四；4）东不在周五且不在周二。请问“东”安排在周几？放在 <ans></ans> 标签内（例如 周一）。"
+      temperature: 0.0
+      max_tokens: 160
+
+  - case_id: O16_logic_bool_eval
+    category: logic
+    grader: choice_exact
+    expected: "TRUE"
+    request:
+      messages:
+        - role: user
+          content: "设 P=True, Q=False, R=True。计算布尔表达式 (P AND (NOT Q)) OR ((NOT R) AND Q) 的真值，输出 TRUE 或 FALSE 放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 96
+
+  - case_id: O17_logic_dependency
+    category: logic
+    grader: ordered_list
+    expected: ["D", "B", "C", "A"]
+    request:
+      messages:
+        - role: user
+          content: "任务依赖关系：A 依赖 B 和 C；B 依赖 D；C 依赖 D；D 无依赖。且规定同一层级优先执行字母序靠前的任务。给出唯一拓扑执行序列，用英文逗号分隔放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  # --- Table & Format Conversion (8) ---
+  - case_id: O18_table_filter_sort
+    category: table
+    grader: csv_table
+    expected_csv: |
+      region,qps
+      east,180
+      south,140
+    request:
+      messages:
+        - role: user
+          content: |
+            将以下 Markdown 表格中 status 为 PASS 的行筛选出来，保留 region 和 qps 两列，按 qps 从高到低排序，输出纯 CSV（包含表头 region,qps），放在 <ans></ans> 标签内：
+            | region | qps | status |
+            | --- | --- | --- |
+            | north | 95 | FAIL |
+            | south | 140 | PASS |
+            | east | 180 | PASS |
+      temperature: 0.0
+      max_tokens: 160
+
+  - case_id: O19_table_group_sum
+    category: table
+    grader: csv_table
+    expected_csv: |
+      team,total_calls
+      alpha,350
+      beta,220
+    request:
+      messages:
+        - role: user
+          content: |
+            对下方 CSV 按 team 分组汇总 calls 求和，按 team 字母升序输出纯 CSV（表头为 team,total_calls），放在 <ans></ans> 标签内：
+            team,day,calls
+            beta,1,100
+            alpha,1,200
+            alpha,2,150
+            beta,2,120
+      temperature: 0.0
+      max_tokens: 160
+
+  - case_id: O20_table_col_reorder
+    category: table
+    grader: csv_table
+    expected_csv: |
+      code,name
+      102,网关
+      101,存储
+    request:
+      messages:
+        - role: user
+          content: |
+            将下表重排为两列 code,name（交换顺序并删除 tier 列），保持行顺序不变，输出纯 CSV 放在 <ans></ans> 标签内：
+            name,tier,code
+            网关,T1,102
+            存储,T2,101
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O21_table_dedup
+    category: table
+    grader: csv_table
+    expected_csv: |
+      id,status
+      K1,OK
+      K2,ERR
+    request:
+      messages:
+        - role: user
+          content: |
+            对以下带重复记录的表格按 id 去重（保留首次出现的行），按 id 升序输出纯 CSV（表头 id,status）放在 <ans></ans> 标签内：
+            id,status
+            K2,ERR
+            K1,OK
+            K2,OK
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O22_table_kv_to_csv
+    category: table
+    grader: csv_table
+    expected_csv: |
+      metric,value
+      p50,3087
+      p90,11932
+    request:
+      messages:
+        - role: user
+          content: "将键值对文本 `p90=11932; p50=3087` 转换为按 metric 字母升序的两列 CSV（表头 metric,value），放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O23_table_calc_col
+    category: table
+    grader: csv_table
+    expected_csv: |
+      item,subtotal
+      A,30
+      B,40
+    request:
+      messages:
+        - role: user
+          content: |
+            计算下表每行的 subtotal = qty * price，输出仅含 item,subtotal 两列的纯 CSV 放在 <ans></ans> 标签内：
+            item,qty,price
+            A,3,10
+            B,8,5
+      temperature: 0.0
+      max_tokens: 128
+
+  - case_id: O24_table_join
+    category: table
+    grader: csv_table
+    expected_csv: |
+      uid,dept
+      U1,平台组
+      U2,安全组
+    request:
+      messages:
+        - role: user
+          content: |
+            按 dept_id 内连接两张表，按 uid 升序输出 uid,dept 两列纯 CSV 放在 <ans></ans> 标签内：
+            表1(uid,dept_id): U1,D1 和 U2,D2
+            表2(dept_id,dept): D1,平台组 和 D2,安全组
+      temperature: 0.0
+      max_tokens: 160
+
+  - case_id: O25_table_pivot_count
+    category: table
+    grader: csv_table
+    expected_csv: |
+      grade,cnt
+      FAIL,1
+      PASS,2
+    request:
+      messages:
+        - role: user
+          content: "统计序列 [PASS, FAIL, PASS] 中各状态出现次数，按 grade 字母升序输出纯 CSV（表头 grade,cnt）放在 <ans></ans> 标签内。"
+      temperature: 0.0
+      max_tokens: 128
+
+  # --- Deterministic Constraint Checking (8) ---
+  - case_id: O26_const_4lines_numbered
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "请写出恰好 4 行巡检清单：第 1 行必须以 `1. ` 开头，第 2 行以 `2. ` 开头，第 3 行以 `3. ` 开头，第 4 行以 `4. ` 开头；总字数（含标点不含换行）在 30 到 80 字符之间；最后一行结尾必须包含 FIN。"
+      temperature: 0.0
+      max_tokens: 160
+    constraints:
+      line_count: 4
+      line_prefixes: ["1. ", "2. ", "3. ", "4. "]
+      min_chars: 30
+      max_chars: 80
+      ends_with: "FIN"
+
+  - case_id: O27_const_no_forbidden_word
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "用一句话说明模型监控的重要性，字数在 15 到 50 字之间，不得出现“但是”或“然而”，且必须包含“稳定”二字。"
+      temperature: 0.0
+      max_tokens: 128
+    constraints:
+      line_count: 1
+      min_chars: 15
+      max_chars: 50
+      must_contain: ["稳定"]
+      must_not_contain: ["但是", "然而"]
+
+  - case_id: O28_const_csv_single_line
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "仅输出一行由英文逗号分隔的 5 个升序正整数：10,20,30,40,50，前后不要任何空格或多余文字。"
+      temperature: 0.0
+      max_tokens: 64
+    constraints:
+      exact_text: "10,20,30,40,50"
+
+  - case_id: O29_const_prefix_suffix
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "输出一条标准审计日志：必须以 `[GATE-PASS]` 开头，以 `#END` 结尾，中间包含 `OK`，总长度不超过 40 字符，且仅限单行。"
+      temperature: 0.0
+      max_tokens: 96
+    constraints:
+      line_count: 1
+      starts_with: "[GATE-PASS]"
+      ends_with: "#END"
+      must_contain: ["OK"]
+      max_chars: 40
+
+  - case_id: O30_const_3bullets
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "列出 3 条接口验收要点，恰好 3 行，每行必须以 `- ` 开头，每行不超过 25 字符。"
+      temperature: 0.0
+      max_tokens: 128
+    constraints:
+      line_count: 3
+      line_prefixes: ["- ", "- ", "- "]
+      max_line_chars: 25
+
+  - case_id: O31_const_exact_len
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "请输出恰好 12 个大写字母 `ABCDABCDABCD`，不要任何换行或多余字符。"
+      temperature: 0.0
+      max_tokens: 48
+    constraints:
+      exact_text: "ABCDABCDABCD"
+
+  - case_id: O32_const_kv_lines
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "按两行输出配置状态：第 1 行必须为 `protocol=OK`，第 2 行必须为 `cache=READY`。"
+      temperature: 0.0
+      max_tokens: 48
+    constraints:
+      line_count: 2
+      exact_lines: ["protocol=OK", "cache=READY"]
+
+  - case_id: O33_const_no_digits
+    category: constraint
+    grader: constraints
+    request:
+      messages:
+        - role: user
+          content: "写一句 10 到 35 字的中文欢迎语，必须包含“评测”二字，且全文不得包含任何阿拉伯数字（0-9）。"
+      temperature: 0.0
+      max_tokens: 96
+    constraints:
+      line_count: 1
+      min_chars: 10
+      max_chars: 35
+      must_contain: ["评测"]
+      forbid_regex: "[0-9]"

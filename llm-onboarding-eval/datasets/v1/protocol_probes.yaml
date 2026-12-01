@@ -1,0 +1,87 @@
+version: "1.0"
+suite: protocol_probes
+cases:
+  - case_id: P01_non_stream_basic
+    mode: non_stream
+    description: 基础非流式连通性与响应字段检查
+    request:
+      messages:
+        - role: user
+          content: "请仅回复大写字母 OK，不要输出任何额外解释或标点。"
+      temperature: 0.0
+      max_tokens: 32
+      stream: false
+    checks:
+      - response_parseable
+      - has_id
+      - has_model
+      - has_visible_content
+      - has_finish_reason
+      - has_usage
+      - usage_non_negative
+      - usage_total_consistent
+      - usage_self_consistent
+      - non_streaming
+
+  - case_id: P02_non_stream_system
+    mode: non_stream
+    description: System 指令遵循与二次响应字段核验
+    request:
+      messages:
+        - role: system
+          content: "你是一个严谨的化学助手，只用最简短的化学式回答问题。"
+        - role: user
+          content: "纯净水分子的化学式是什么？"
+      temperature: 0.0
+      max_tokens: 32
+      stream: false
+    checks:
+      - response_parseable
+      - has_id
+      - has_model
+      - has_visible_content
+      - has_finish_reason
+      - has_usage
+      - usage_non_negative
+      - usage_total_consistent
+      - usage_self_consistent
+      - non_streaming
+
+  - case_id: P03_stream_sse
+    mode: stream
+    description: 流式 SSE 帧解析、首 token 延迟与正常终止核验
+    request:
+      messages:
+        - role: user
+          content: "请按顺序输出数字 1, 2, 3, 4, 5，用英文逗号分隔。"
+      temperature: 0.0
+      max_tokens: 64
+      stream: true
+    checks:
+      - response_parseable
+      - has_id
+      - has_model
+      - has_visible_content
+      - has_finish_reason
+      - has_usage
+      - usage_non_negative
+      - usage_total_consistent
+      - usage_self_consistent
+      - stream_clean_end
+      - streaming
+
+  - case_id: P04_error_contract
+    mode: error_contract
+    description: 非法模型名错误响应契约检查
+    expect_error_response: true
+    request:
+      model_override: "nonexistent-probe-model-404"
+      messages:
+        - role: user
+          content: "ping"
+      temperature: 0.0
+      max_tokens: 16
+      stream: false
+    expected_http_status_range: [400, 499]
+    checks:
+      - error_contract

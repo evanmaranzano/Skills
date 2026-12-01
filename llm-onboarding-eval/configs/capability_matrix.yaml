@@ -1,0 +1,202 @@
+sections:
+  - key: response_fields
+    title: 响应字段
+    rows:
+      - key: response_parseable
+        label: 响应体可解析
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: has_id
+        label: id
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: has_model
+        label: model
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: has_visible_content
+        label: 可见内容
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: has_finish_reason
+        label: 结束原因
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: has_usage
+        label: usage 字段
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: usage_non_negative
+        label: usage 数值非负
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: usage_total_consistent
+        label: usage 合计一致
+        support:
+          openai_chat: supported
+          anthropic_messages: not_applicable
+          openai_responses: supported
+      - key: usage_self_consistent
+        label: usage 数值自洽
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: stream_clean_end
+        label: 流式正常结束
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+
+  - key: protocol_specific_fields
+    title: 协议专有字段
+    rows:
+      - key: anthropic_type_message
+        label: type 为 message
+        support:
+          openai_chat: not_applicable
+          anthropic_messages: supported
+          openai_responses: not_applicable
+      - key: anthropic_role_assistant
+        label: role 为 assistant
+        support:
+          openai_chat: not_applicable
+          anthropic_messages: supported
+          openai_responses: not_applicable
+      - key: anthropic_stop_reason_valid
+        label: stop_reason 取值合法
+        support:
+          openai_chat: not_applicable
+          anthropic_messages: supported
+          openai_responses: not_applicable
+      - key: responses_output_array
+        label: output 为数组
+        support:
+          openai_chat: not_applicable
+          anthropic_messages: not_applicable
+          openai_responses: supported
+      - key: responses_usage_io_naming
+        label: usage 用 input / output_tokens 命名
+        support:
+          openai_chat: not_applicable
+          anthropic_messages: not_applicable
+          openai_responses: supported
+
+  - key: call_modes
+    title: 调用模式
+    rows:
+      - key: non_streaming
+        label: 非流式调用
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: streaming
+        label: 流式调用
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: error_contract
+        label: 错误响应契约
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+
+  - key: engineering_capabilities
+    title: 工程能力
+    rows:
+      - key: max_tokens
+        label: 输出长度控制·max_tokens
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: max_completion_tokens
+        label: 输出长度控制·max_completion_tokens
+        support:
+          openai_chat: supported
+          anthropic_messages: unsupported
+          openai_responses: unsupported
+      - key: json_object
+        label: 结构化输出·json_object
+        support:
+          openai_chat: supported
+          anthropic_messages: unsupported
+          openai_responses: supported
+      - key: json_schema
+        label: 结构化输出·json_schema
+        support:
+          openai_chat: supported
+          anthropic_messages: unsupported
+          openai_responses: supported
+      - key: multi_turn_memory
+        label: 多轮·多轮记忆
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: multi_turn_tool_roundtrip
+        label: 多轮·工具往返
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: multi_turn_system_role
+        label: 多轮·system 角色
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: tool_auto
+        label: 工具调用·按需调用
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: tool_required
+        label: 工具调用·强制调用（required）
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: tool_none
+        label: 工具调用·禁止调用（none）
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: tool_no_hallucination
+        label: 工具调用·不虚构调用
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: param_boundary
+        label: 参数边界（与原厂状态码一致）
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported
+      - key: prompt_cache
+        label: 缓存命中（命中数可信、命中后输出正确）
+        support:
+          openai_chat: supported
+          anthropic_messages: supported
+          openai_responses: supported

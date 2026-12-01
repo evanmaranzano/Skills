@@ -1,0 +1,45 @@
+target_model: deepseek-v4.1-flash-1017-self
+provider_name: local-mock
+primary_protocol: openai_chat
+
+protocols:
+  openai_chat:
+    enabled: true
+    label: OpenAI 兼容
+    base_url: http://127.0.0.1:18080/v1
+    api_key_env: MOCK_API_KEY
+    model: deepseek-v4.1-flash-1017-self
+    timeout_s: 30.0
+    extra_headers: {}
+  anthropic_messages:
+    enabled: true
+    label: Anthropic Messages
+    base_url: http://127.0.0.1:18080
+    api_key_env: MOCK_API_KEY
+    model: deepseek-v4.1-flash-1017-self
+    timeout_s: 30.0
+    extra_headers:
+      anthropic-version: "2023-06-01"
+  openai_responses:
+    enabled: true
+    label: OpenAI Responses
+    base_url: http://127.0.0.1:18080/v1
+    api_key_env: MOCK_API_KEY
+    model: deepseek-v4.1-flash-1017-self
+    timeout_s: 30.0
+    extra_headers: {}
+
+pricing:
+  currency: 元
+  input_per_million: 0.9
+  cached_input_per_million: 0.9
+  output_per_million: 0.9
+
+execution:
+  concurrency: 6
+  stability_repeat_k: 3
+  temperature: 0.0
+  enable_safety: false
+  enable_stress: false
+  stress_concurrency_levels: [1, 4, 8]
+  cache_wait_seconds: 0.05

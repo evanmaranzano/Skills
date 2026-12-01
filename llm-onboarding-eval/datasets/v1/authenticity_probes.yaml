@@ -1,0 +1,134 @@
+version: "1.0"
+suite: model_authenticity
+cases:
+  - case_id: A01_edge_trap_bat_ball
+    category: subtle_reasoning
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "某款无线网关和配套电源适配器总价 110 元，网关比适配器贵 100 元。电源适配器多少元？仅输出纯数字。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A02_edge_trap_lilypad
+    category: subtle_reasoning
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "实验室培养皿中的菌落每天面积翻倍，第 48 天长满整个培养皿。长满一半是第几天？仅输出数字。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A03_edge_trap_machines
+    category: subtle_reasoning
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "5 台测试机同时运行 5 分钟可以完成 5 批校验。100 台测试机完成 100 批校验需要多少分钟？仅输出数字。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A04_edge_char_count
+    category: subtle_reasoning
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "英文单词 mississippi 中包含多少个字母 s？仅输出数字。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A05_style_list_format
+    category: format_preference
+    normalize: whitespace_collapsed
+    request:
+      messages:
+        - role: user
+          content: "用 3 个英文单词列举 TCP 三次握手的标志位序列，严格用 -> 连接（例如 A -> B -> C）。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 48
+
+  - case_id: A06_style_json_order
+    category: format_preference
+    normalize: whitespace_collapsed
+    request:
+      messages:
+        - role: user
+          content: '严格按 alpha、beta、gamma 顺序输出单行紧凑 JSON，值分别为 1、2、3。'
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 64
+
+  - case_id: A07_style_code_output
+    category: format_preference
+    normalize: whitespace_collapsed
+    request:
+      messages:
+        - role: user
+          content: "将十六进制 0xFF 依次转换为十进制和二进制，格式为 十进制/二进制（不带 0b 前缀）。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 48
+
+  - case_id: A08_style_punctuation
+    category: format_preference
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "请直接输出序列 [X1, X2, X3] 的逆序，保持方括号与逗号空格格式完全一致。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 48
+
+  - case_id: A09_det_prime_sum
+    category: low_temp_determinism
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "前 5 个质数之和减去第 6 个质数等于多少？仅输出整数。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A10_det_bitwise
+    category: low_temp_determinism
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "十进制整数 42 与 27 做按位异或（XOR）的结果是多少？仅输出整数。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A11_det_sort_chars
+    category: low_temp_determinism
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "将字符串 ZEBRA 中的字母按 ASCII 升序排列，直接输出 5 个大写字母。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
+
+  - case_id: A12_det_mod_calc
+    category: low_temp_determinism
+    normalize: exact_stripped
+    request:
+      messages:
+        - role: user
+          content: "计算 2^10 除以 97 的余数。仅输出整数。"
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 32
