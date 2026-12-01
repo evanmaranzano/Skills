@@ -7,6 +7,8 @@ description: >
   低成本 QA → 15 服务器终渲，端到端产出一条 60–180 秒的 1080p 科普/讲解 MP4。
   两种模式：单人解说（默认，一个声音讲到底）与双人对谈（晓晓主持 + 云希专家）。
   当用户要"做一条讲解视频/科普视频/复盘片"，或已有调研素材要转成视频时使用。
+  也支持「产品宣传片模式」：真实 UI 证据链 + 实景黑屏设备合成真实界面 + 三级镜头接力，
+  产出商用级产品首发/功能介绍片（详见 references/product-promo-playbook.md）。
   依赖：15 服务器 jszx-tl（10.10.127.15）SSH 与工作台 admin 通道（脚本 om_ssh.py、
   h3_batch.py 均 skill 自带；凭据运行时读桌面「服务器信息整理」最新日期版）、
   本地 python3 + edge-tts + ffmpeg + scrapling（选 BGM 用），渲染在 15 上完成
@@ -266,19 +268,45 @@ python scripts/make_sfx.py --beats beats.json --timing clips/timing.json \
 | 字幕着色 | 单色白字 | 按 spk 着色 |
 | 适型 | 科普/复盘/叙事 | 观点对撞/访谈感 |
 
+## 6b. 产品宣传片模式（product-promo，可选分支）
+
+八步主干（⑤TTS ⑥Remotion ⑦探针 ⑧终渲）完全复用；①–④ 换成"取真素材"变体。
+**完整方法与踩坑见 `references/product-promo-playbook.md`（开工前必读）**，此处只列差异。
+
+| 项 | 讲解视频（默认） | 产品宣传片（promo） |
+|---|---|---|
+| beats 顶层 | 直接数组 | `{"mode":"promo","beats":[...]}`（qa_check 据此切红线） |
+| 主体素材 | 程序化矢量 + H3 情绪 B-roll | 真实产品 UI 证据链，H3/实景只做一秒场景交代 |
+| 素材来源 | 调研 + H3 生成 | 从项目运行截真 UI + 录屏；实景生成黑屏设备底片 |
+| 合成 | Remotion 矢量动画 | `scripts/composite_ui.py` 预合成 mp4 → 落 `public/assets/video/screen_N.mp4` |
+| 渲染组件 | `templates/index.tsx`（H3Clip） | `templates/index.promo.tsx`（`UIInsertClip`: contain/dim=0/无 zoom） |
+| 屏占红线 | H3 ≥1/3 | UI 镜 ≥1/3 + 三级镜头结构 + 结果镜 hold≥1s |
+| 配音 | edge-tts（云希/晓晓） | MiniMax 优先；无凭据降级 edge-tts（如实标注限制） |
+| 脚本方法 | 一稿一刀口/钩子/分镜语法 | 一句话核心 + 五步疑问表 + 三级镜头接力 + 六轮跟做 |
+
+硬约束（评审实测）：合成 mp4 必须落 `assets/video/*.mp4`（render_remote 只传固定 glob）；
+帧数必须等于 beat 窗口（防尾段定格）；index.tsx 不读 beats，新增字段须手工翻译进工程；
+UI 可读性靠 qa_check 的全分辨率 `ui_full_*.png` 人工目检，探针 0.5x 判不了。
+
 ## 7. 文件索引
 
 - `scripts/make_tts.py` — TTS 生成（beats.json → wav + timing.json；单人/双人通用，原 make_duo_tts.py）
 - `scripts/make_sfx.py` — 语义音效 Spotting（beats+timing → sfx-cues.yaml + SFX 数组；素材在 assets/sfx/）
 - `scripts/render_remote.py` — 部署+远程渲染+拉回（支持 `--scale 0.5` 探针）
-- `scripts/qa_check.py` — 自动验收（规格/H3占比/抽帧/底缘条带/响度）
+- `scripts/qa_check.py` — 自动验收（规格/屏占/抽帧/底缘条带/响度；promo 模式切 UI 红线+三级镜头+结果停留；code_dominant 模式切 UI/H3 上限+代码占比）
+- `scripts/composite_ui.py` — **promo**：真实 UI 合成到黑屏底片（角点光流跟踪+透视+screen 混合+质检图）
+- `scripts/record_demo_cdp_example.py` — **promo 示例**：CDP 连续录一条真实客户端演示（需按项目改选择器/文案/路径）
+- `scripts/make_code_video_bg_example.py` — **promo 示例**：cv2 纯代码把 3:2 实机录屏合成到 1920×1080 背景，消除白边
 - `scripts/pick_bgm.py` — Mixkit 选曲 + 响度标定
 - `scripts/om_ssh.py` — SSH 助手（凭据运行时读桌面服务器清单）
 - `scripts/h3_batch.py` — H3 工作台批量（可部署到 15 /opt/data/om-deploy/）
 - `templates/index.tsx` — 工程骨架（SceneFade/Reveal/H3Clip/EmberField 可直接抄）
+- `templates/index.promo.tsx` — **promo** 渲染模板（`UIInsertClip`: contain/dim=0/无 zoom，禁复用 H3Clip）
+- `templates/fx_module.tsx` — **promo** 轻量确定性动效（聚焦框/点击脉冲/结果光晕/逐字大字/流光进度）
 - `templates/index.full_example.tsx` — 10 种矢量场景完整实现
 - `templates/beats.example.json` / `templates/h3_batch.example.jsonl`
 - `references/remotion-patterns.md` — 矢量组件与渲染规则细节
 - `references/creator-methodology.md` — 创作方法论库（②稿件策划/③钩子与分镜演出/⑥Graphite 视觉主题/§5 音效层规划），吸收自 Justin-Video-Factory
+- `references/product-promo-playbook.md` — **promo** 产品宣传片方法（一句话核心/五步表/三级镜头/UI 合成五步/六轮跟做/模式与落位约定），源自 X 推文 + 深度研究
 - `references/h3-workbench-api.md` — 工作台 API 契约
 - 参考成片/手册：桌面 `03_视频\参考项目\`（09-13 桌面重整移入）下的 `tundra_2_产出物合集/`（64s 双人+完整 HANDOFF）、`ripple2/`；工作区 `article-video/`（111.7s 单人，research.json/qa 流程全档）

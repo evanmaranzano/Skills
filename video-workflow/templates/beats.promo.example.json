@@ -1,0 +1,62 @@
+{
+  "mode": "promo",
+  "note": "产品宣传片示例（顶层必须带 mode=promo）。三级镜头接力：full→click→result，结果镜 hold_f>=30（1s）。每个 ui_screen_insert 对应 public/assets/video/screen_N.mp4。index.tsx 不读本文件，须手工把 src/字幕/旁白翻译进 index.promo.tsx 的三张时间表。逐帧角点轨迹在 screen_N.track.json，不放这里。",
+  "beats": [
+    {
+      "beat": 1,
+      "from": 0,
+      "dur": 150,
+      "rate": "+8%",
+      "gap": 0.15,
+      "speaker": "Y",
+      "visual_type": "h3",
+      "shot_stage": "full",
+      "h3_prompt": "Locked-off cinematic shot of a laptop on a clean desk, dark charcoal blank screen with thin bezel, warm afternoon light, all four inner screen corners visible, no hands crossing screen, no text, no logos, 16:9, 5 seconds",
+      "narration": "写材料、审合同、做表格、出 PPT，一个客户端全搞定。",
+      "speaker_lines": [
+        {
+          "spk": "Y",
+          "text": "写材料、审合同、做表格、出 PPT，一个客户端全搞定。"
+        }
+      ],
+      "conclusion": "一个客户端覆盖日常办公",
+      "screen_corners": [410, 160, 940, 160, 940, 610, 410, 610],
+      "ui_source": "video-assets/screen_1.mp4",
+      "hold_f": 30
+    },
+    {
+      "beat": 2,
+      "from": 150,
+      "dur": 120,
+      "rate": "+8%",
+      "gap": 0.15,
+      "speaker": "Y",
+      "visual_type": "ui_screen_insert",
+      "shot_stage": "click",
+      "narration": "手机上派一句活，电脑上直接出结果。",
+      "speaker_lines": [
+        { "spk": "Y", "text": "手机上派一句活，电脑上直接出结果。" }
+      ],
+      "conclusion": "远程派活、本地收结果",
+      "ui_source": "video-assets/screen_2.mp4",
+      "hold_f": 30
+    },
+    {
+      "beat": 3,
+      "from": 270,
+      "dur": 120,
+      "rate": "+8%",
+      "gap": 0.15,
+      "speaker": "Y",
+      "visual_type": "ui_screen_insert",
+      "shot_stage": "result",
+      "narration": "带批注的审校结果，实实在在摆在眼前。",
+      "speaker_lines": [
+        { "spk": "Y", "text": "带批注的审校结果，实实在在摆在眼前。" }
+      ],
+      "conclusion": "结果真实可读，不是空口承诺",
+      "ui_source": "video-assets/screen_3.mp4",
+      "hold_f": 45
+    }
+  ]
+}

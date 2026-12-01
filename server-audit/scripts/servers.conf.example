@@ -1,0 +1,6 @@
+# 服务器清单示例 — 复制为 servers.conf 后本地填写；servers.conf 已被 .gitignore 忽略，不入库
+# 格式: ip|用户|密码|备注   (四列; 密码列可为空, 为空则只用密钥)
+# 当前执行器固定使用 SSH 22 端口
+# 以 # 开头的行跳过
+<SERVER_IP>|<USER>|<PASSWORD>|示例服务器 A
+<SERVER_IP>|<USER>|<PASSWORD>|示例服务器 B

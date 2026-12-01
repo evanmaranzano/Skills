@@ -1,0 +1,4 @@
+interface:
+  display_name: "云端视频理解（Gemini/百炼轮询）"
+  short_description: "云端视频字幕转录、语音转写、画面描述与总结，Gemini 优先、百炼轮询，支持大视频拆分与并发"
+  default_prompt: "Use $understand-video-cloud to analyze the local video(s), produce transcript and summary, and report which provider/model was used."

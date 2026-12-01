@@ -1,0 +1,4 @@
+interface:
+  display_name: "人生上下文整理"
+  short_description: "整合聊天、语音、图片和会议记录，增量更新可追溯的人生上下文摘要"
+  default_prompt: "使用 $life-context，根据已有归档和本次指定资料，增量更新我的人生上下文，说明新增结论、来源和资料缺口。"

@@ -1,0 +1,2 @@
+# 本机实际服务器清单（含明文密码），永不入库
+scripts/servers.conf
